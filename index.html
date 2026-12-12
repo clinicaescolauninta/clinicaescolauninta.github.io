@@ -29,7 +29,6 @@
  * Página de entrada do App Clínica Escola fora do Google.
  * - Guarda a tela do app no aparelho: a partir da 2ª abertura o app aparece na hora;
  *   o próprio app confere em segundo plano se há versão nova e avisa.
- * - Se já há sessão aberta, pede os dados da tela inicial ao mesmo tempo (pré-carregamento).
  * - Troca o google.script.run por chamadas HTTP à mesma implantação.
  * Para trocar de implantação, mude só a linha API abaixo.
  */
@@ -70,16 +69,6 @@ function executor(ok, falha) {
 window.google = window.google || {};
 window.google.script = { run: executor(null, null) };
 
-// --- pré-carregamento dos dados da tela inicial (sessão já aberta) ---
-try {
-  var tok = sessionStorage.getItem('ce_token') || '';
-  if (tok) {
-    var pi = chamar('apiInicio', [tok]), pr = chamar('apiResumoInicio', [tok]);
-    pi.catch(function () {}); pr.catch(function () {});
-    window.__cePre = { tok: tok, apiInicio: pi, apiResumoInicio: pr };
-  }
-} catch (_) {}
-
 function mostrar(html) {
   // Mantém o manifesto e o ícone desta página depois da troca do conteúdo.
   html = html.replace('<head>', '<head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#9B1B2A">');
@@ -107,7 +96,12 @@ function carregar() {
       c.innerHTML = '<div>Não foi possível conectar. Verifique a internet.</div><button onclick="__ceCarregar()">Tentar de novo</button>';
     });
 }
-window.__ceCarregar = carregar;
+window.__ceCarregar = function () { var q = new URLSearchParams(location.search); q.set('r', String(Date.now())); location.replace(location.pathname + '?' + q.toString()); };
+// Vigia: se em 15 s a tela não abriu, oferece tentar de novo (nunca fica preso no carregando).
+setTimeout(function () {
+  var c = document.getElementById('carregando');
+  if (c && !document.getElementById('bnav')) c.innerHTML = '<div>A conexão está lenta.</div><button onclick="__ceCarregar()">Tentar de novo</button>';
+}, 15000);
 carregar();
 })();
 </script>

@@ -34,7 +34,8 @@
  * Para trocar de implantação, mude só a linha API abaixo.
  */
 var API = 'https://script.google.com/macros/s/AKfycbxShWDDGnB-_OFCcKf6vpl0NBAohJYOQGT2FXyMguvgbdc-D5amYQLRhjKcUd8Us_RN/exec';
-var CHAVE = 'ce_html_v1';
+var CHAVE = 'ce_html_v2';
+try { localStorage.removeItem('ce_html_v1'); } catch (_) {}
 
 // --- substituto do google.script.run ---
 function chamar(fn, args) {
@@ -87,7 +88,8 @@ function mostrar(html) {
 
 // --- carrega a tela do app ---
 function carregar() {
-  var box = new URLSearchParams(location.search).get('box') || '';
+  var q = new URLSearchParams(location.search), box = q.get('box') || '';
+  if (q.has('r')) { q.delete('r'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '')); } catch (_) {} }
   if (!box) {
     var guardado = null;
     try { guardado = localStorage.getItem(CHAVE); } catch (_) {}

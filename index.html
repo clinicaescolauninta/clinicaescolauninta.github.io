@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clínica Escola de Odontologia – UNINTA Itapipoca</title>
 <meta name="theme-color" content="#9B1B2A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,8 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
-  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FBF7F8;color:#64748B}
+  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4EEF0;color:#64748B}
   #carregando{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
   .giro{width:34px;height:34px;border:3px solid #E5D5D8;border-top-color:#9B1B2A;border-radius:50%;animation:g 0.8s linear infinite}
   @keyframes g{to{transform:rotate(360deg)}}
@@ -24,11 +26,14 @@
 (function(){
 /*
  * Página de entrada do App Clínica Escola fora do Google.
- * Ela baixa a tela do app direto do Apps Script (sempre a versão publicada)
- * e troca o google.script.run por chamadas HTTP à mesma implantação.
+ * - Guarda a tela do app no aparelho: a partir da 2ª abertura o app aparece na hora;
+ *   o próprio app confere em segundo plano se há versão nova e avisa.
+ * - Se já há sessão aberta, pede os dados da tela inicial ao mesmo tempo (pré-carregamento).
+ * - Troca o google.script.run por chamadas HTTP à mesma implantação.
  * Para trocar de implantação, mude só a linha API abaixo.
  */
 var API = 'https://script.google.com/macros/s/AKfycbxShWDDGnB-_OFCcKf6vpl0NBAohJYOQGT2FXyMguvgbdc-D5amYQLRhjKcUd8Us_RN/exec';
+var CHAVE = 'ce_html_v1';
 
 // --- substituto do google.script.run ---
 function chamar(fn, args) {
@@ -63,17 +68,37 @@ function executor(ok, falha) {
 window.google = window.google || {};
 window.google.script = { run: executor(null, null) };
 
+// --- pré-carregamento dos dados da tela inicial (sessão já aberta) ---
+try {
+  var tok = sessionStorage.getItem('ce_token') || '';
+  if (tok) {
+    var pi = chamar('apiInicio', [tok]), pr = chamar('apiResumoInicio', [tok]);
+    pi.catch(function () {}); pr.catch(function () {});
+    window.__cePre = { tok: tok, apiInicio: pi, apiResumoInicio: pr };
+  }
+} catch (_) {}
+
+function mostrar(html) {
+  // Mantém o manifesto e o ícone desta página depois da troca do conteúdo.
+  html = html.replace('<head>', '<head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#9B1B2A">');
+  document.open(); document.write(html); document.close();
+}
+
 // --- carrega a tela do app ---
 function carregar() {
   document.getElementById('msg').textContent = 'Carregando a Clínica Escola…';
   var box = new URLSearchParams(location.search).get('box') || '';
+  if (!box) {
+    var guardado = null;
+    try { guardado = localStorage.getItem(CHAVE); } catch (_) {}
+    if (guardado && guardado.indexOf('<html') !== -1) { mostrar(guardado); return; }
+  }
   fetch(API + '?fmt=raw' + (box ? '&box=' + encodeURIComponent(box) : ''), { credentials: 'omit' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (html) {
       if (html.indexOf('<html') === -1) throw new Error('resposta inesperada');
-      // Mantém o manifesto e o ícone desta página depois da troca do conteúdo.
-      html = html.replace('<head>', '<head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#9B1B2A">');
-      document.open(); document.write(html); document.close();
+      if (!box) { try { localStorage.setItem(CHAVE, html); } catch (_) {} }
+      mostrar(html);
     })
     .catch(function () {
       var c = document.getElementById('carregando');

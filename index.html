@@ -82,7 +82,12 @@ function carregar() {
   if (!box) {
     var guardado = null;
     try { guardado = localStorage.getItem(CHAVE); } catch (_) {}
-    if (guardado && guardado.indexOf('<html') !== -1) { mostrar(guardado); return; }
+    if (guardado && guardado.indexOf('<html') !== -1) {
+      // Espera esta página terminar de montar antes de trocar o conteúdo (no iPhone, trocar no meio trava).
+      var ir = function () { setTimeout(function () { mostrar(guardado); }, 0); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ir); else ir();
+      return;
+    }
   }
   fetch(API + '?fmt=raw' + (box ? '&box=' + encodeURIComponent(box) : ''), { credentials: 'omit' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -97,11 +102,16 @@ function carregar() {
     });
 }
 window.__ceCarregar = function () { var q = new URLSearchParams(location.search); q.set('r', String(Date.now())); location.replace(location.pathname + '?' + q.toString()); };
-// Vigia: se em 15 s a tela não abriu, oferece tentar de novo (nunca fica preso no carregando).
+// Vigia: se em 12 s a tela não abriu, tenta de novo uma vez e depois mostra o botão (nunca fica preso no carregando).
 setTimeout(function () {
   var c = document.getElementById('carregando');
-  if (c && !document.getElementById('bnav')) c.innerHTML = '<div>A conexão está lenta.</div><button onclick="__ceCarregar()">Tentar de novo</button>';
-}, 15000);
+  if (!c || document.getElementById('bnav')) return;
+  try { localStorage.removeItem(CHAVE); } catch (_) {}
+  var jaTentou = false; try { jaTentou = sessionStorage.getItem('ce_retry') === '1'; sessionStorage.setItem('ce_retry', '1'); } catch (_) {}
+  if (!jaTentou) { window.__ceCarregar(); return; }
+  c.innerHTML = '<div>A conexão está lenta.</div><button onclick="__ceCarregar()">Tentar de novo</button>';
+}, 12000);
+setTimeout(function () { if (document.getElementById('bnav') || document.getElementById('lgn')) { try { sessionStorage.removeItem('ce_retry'); } catch (_) {} } }, 6000);
 carregar();
 })();
 </script>

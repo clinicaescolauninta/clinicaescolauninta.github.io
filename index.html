@@ -82,7 +82,7 @@ function carregar() {
   if (!box && !recarregar) {
     var guardado = null;
     try { guardado = localStorage.getItem(CHAVE); } catch (_) {}
-    if (guardado && guardado.indexOf('<html') !== -1 && guardado.indexOf('ce-recepcao-v60') !== -1) {
+    if (guardado && guardado.indexOf('<html') !== -1 && guardado.indexOf('ce-layout-final-v84') !== -1) {
       // Espera esta página terminar de montar antes de trocar o conteúdo (no iPhone, trocar no meio trava).
       var ir = function () { setTimeout(function () { mostrar(guardado); }, 0); };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ir); else ir();

@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
   html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4EEF0;color:#64748B}
+  #ce-launch-top130{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top,0px));background-color:#9B1C2E;z-index:100;box-sizing:border-box}
   #carregando{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:13px;opacity:0;animation:ap .3s ease .4s forwards}
   @keyframes ap{to{opacity:1}}
   .giro{width:22px;height:22px;border:2px solid #EADDE0;border-top-color:rgba(155,27,42,.7);border-radius:50%;animation:g 0.8s linear infinite}
@@ -22,6 +23,7 @@
 </style>
 </head>
 <body>
+<div id="ce-launch-top130" aria-hidden="true"></div>
 <div id="carregando"><div class="giro"></div><div id="msg"></div></div>
 <script>
 (function(){
@@ -33,8 +35,10 @@
  * Para trocar de implantação, mude só a linha API abaixo.
  */
 var API = 'https://script.google.com/macros/s/AKfycbxShWDDGnB-_OFCcKf6vpl0NBAohJYOQGT2FXyMguvgbdc-D5amYQLRhjKcUd8Us_RN/exec';
-var CHAVE = 'ce_html_v2';
-try { localStorage.removeItem('ce_html_v1'); } catch (_) {}
+var CHAVE = 'ce_html_v3';
+var MARCA = 'ce-ios-fix-v130';
+try { localStorage.removeItem('ce_html_v1'); localStorage.removeItem('ce_html_v2'); } catch (_) {}
+function htmlValido130(t){ return typeof t === 'string' && t.indexOf('<html') !== -1 && t.indexOf(MARCA) !== -1; }
 
 // --- substituto do google.script.run ---
 function chamar(fn, args) {
@@ -71,29 +75,30 @@ window.google.script = { run: executor(null, null) };
 
 function mostrar(html) {
   // Mantém o manifesto e o ícone desta página depois da troca do conteúdo.
-  html = html.replace('<head>', '<head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#9B1B2A">');
+  html = html.replace(/<meta\s+[^>]*name=["']apple-mobile-web-app-status-bar-style["'][^>]*>/gi, '');
+  html = html.replace('<head>', '<head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Clínica Escola">');
   document.open(); document.write(html); document.close();
 }
 
 // --- carrega a tela do app ---
 function carregar() {
   var q = new URLSearchParams(location.search), box = q.get('box') || '', recarregar=q.has('r');
-  if (q.has('r')) { q.delete('r'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '')); } catch (_) {} }
+  if (q.has('r')) { q.delete('r'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (_) {} }
   if (!box && !recarregar) {
     var guardado = null;
     try { guardado = localStorage.getItem(CHAVE); } catch (_) {}
-    if (guardado && guardado.indexOf('<html') !== -1 && guardado.indexOf('ce-layout-v88') !== -1) {
+    if (htmlValido130(guardado)) {
       // Espera esta página terminar de montar antes de trocar o conteúdo (no iPhone, trocar no meio trava).
       var ir = function () { setTimeout(function () { mostrar(guardado); }, 0); };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ir); else ir();
       return;
     }
   }
-  fetch(API + '?fmt=raw' + (box ? '&box=' + encodeURIComponent(box) : ''), { credentials: 'omit', cache: 'no-store' })
+  fetch(API + '?fmt=raw&_=' + Date.now() + (box ? '&box=' + encodeURIComponent(box) : ''), { credentials: 'omit', cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (html) {
-      if (html.indexOf('<html') === -1) throw new Error('resposta inesperada');
-      if (!box) { try { localStorage.setItem(CHAVE, html); } catch (_) {} }
+      if (typeof html !== 'string' || html.indexOf('<html') === -1 || html.indexOf('ce-layout-v88') === -1) throw new Error('resposta inesperada');
+      if (!box && htmlValido130(html)) { try { localStorage.setItem(CHAVE, html); } catch (_) {} }
       mostrar(html);
     })
     .catch(function () {
@@ -101,7 +106,7 @@ function carregar() {
       c.innerHTML = '<div>Não foi possível conectar. Verifique a internet.</div><button onclick="__ceCarregar()">Tentar de novo</button>';
     });
 }
-window.__ceCarregar = function () { var q = new URLSearchParams(location.search); q.set('r', String(Date.now())); location.replace(location.pathname + '?' + q.toString()); };
+window.__ceCarregar = function () { var q = new URLSearchParams(location.search); q.set('r', String(Date.now())); location.replace(location.pathname + '?' + q.toString() + location.hash); };
 // Vigia: se em 12 s a tela não abriu, tenta de novo uma vez e depois mostra o botão (nunca fica preso no carregando).
 setTimeout(function () {
   var c = document.getElementById('carregando');

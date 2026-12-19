@@ -94,8 +94,19 @@ function carregar() {
       return;
     }
   }
-  fetch(API + '?fmt=raw&_=' + Date.now() + (box ? '&box=' + encodeURIComponent(box) : ''), { credentials: 'omit', cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  var viaGoogle = function () {
+    return fetch(API + '?fmt=raw&_=' + Date.now() + (box ? '&box=' + encodeURIComponent(box) : ''), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+  };
+  // v133: na primeira abertura do aparelho a tela vem da cópia no próprio GitHub (app.html, atualizada a cada 15 min),
+  // que abre bem mais rápido. Se a cópia faltar ou vier estranha, usa o Google. O próprio app confere se há versão nova.
+  var origem = (!box && !recarregar)
+    ? fetch('app.html?_=' + Math.floor(Date.now() / 300000), { credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (t) { if (!htmlValido130(t) || t.indexOf('ce-layout-v88') === -1) throw new Error('cópia inválida'); return t; })
+        .catch(viaGoogle)
+    : viaGoogle();
+  origem
     .then(function (html) {
       if (typeof html !== 'string' || html.indexOf('<html') === -1 || html.indexOf('ce-layout-v88') === -1) throw new Error('resposta inesperada');
       if (!box && htmlValido130(html)) { try { localStorage.setItem(CHAVE, html); } catch (_) {} }

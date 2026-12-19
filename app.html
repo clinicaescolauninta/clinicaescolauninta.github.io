@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="ce-release" content="133">
+<meta name="ce-release" content="134">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#9B1B2A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3364,7 +3364,7 @@ addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;
 addEventListener('touchend',()=>{if(y0===null)return;const ok=dy>LIM&&ceScrollY_()<=0;y0=null;if(!ok){esconde();return;}const i=el();i.classList.add('girando');i.querySelector('.ptr-tx').textContent='Atualizando…';setTimeout(ceAtualizarApp,150);},{passive:true});})();
 
  
-const CE_VER='95c56bcd8faa';
+const CE_VER='0c108733e151';
 const CE_API='https://script.google.com/macros/s/AKfycbxShWDDGnB-_OFCcKf6vpl0NBAohJYOQGT2FXyMguvgbdc-D5amYQLRhjKcUd8Us_RN/exec';
 function ceBaixarVersaoNova(){return fetch(CE_API+'?fmt=raw&_='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Falha ao atualizar');return r.text();}).then(t=>{if(t.indexOf('<html')===-1||t.indexOf('ce-layout-v88')===-1)throw Error('Versão inesperada');try{if(t.indexOf('ce-ios-fix-v130')!==-1)localStorage.setItem('ce_html_v3',t);else localStorage.removeItem('ce_html_v3');}catch(_){}return t;});}
 function ceAtualizarApp(){ const fecha=()=>{const p=document.getElementById('ptr');if(p){p.classList.remove('girando','pronto');p.style.transform='translate(-50%,-90px)';}};try{limparCachesLeitura();}catch(_){}try{if(!token||!U){fecha();return;}if(vista==='inicio'||!vista){iniciar();}else{ver(vista);}}catch(_){}setTimeout(fecha,1200);setTimeout(ceChecarVersao,300);}
@@ -4380,7 +4380,8 @@ document.head.appendChild(st);})();
 try{Object.assign(CE_IC_,{zap:'<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/><path d="M8.5 9.5c.5 2.5 3 5 5.5 5.5l1.3-1.3 2 1-.5 1.6c-3.6.6-9-4.8-8.4-8.4l1.6-.5 1 2Z"/>',enc:'<path d="M4 7h11l-3-3M20 17H9l3 3"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'});}catch(_){}
 try{CE_ATALHOS_.recepcao.push(['m:lemb','Confirmar consultas','zap','#15803D'],['m:enc','Encaminhamentos','enc','#B45309']);CE_ATALHOS_.gestor.push(['m:lemb','Confirmar consultas','zap','#15803D'],['m:enc','Encaminhamentos','enc','#B45309'],['m:prog','Progresso dos alunos','prog','#0E7490']);CE_ATALHOS_.professor.push(['m:prog','Progresso dos alunos','prog','#0E7490']);CE_ATALHOS_.aluno.push(['m:prog','Meu progresso','prog','#0E7490']);}catch(_){}
 function ce133Abrir_(k){if(!U)return;if(k==='lemb')return ceLembAbrir133_('');if(k==='enc')return ceEncAbrir133_();if(k==='prog')return ceProgAbrir133_('');}
-function ce133Modal_(tit,id,larga){ceModal('<div class="ce133-h"><h3>'+tit+'</h3><button type="button" class="btn ghost" data-cemodal-fechar style="min-height:36px;padding:4px 12px;flex:none">Fechar</button></div><div id="'+id+'"><div class="empty"><span class="spin"></span> Carregando…</div></div>');const bx=document.querySelector('#cemodal .cemodal-box');if(bx)bx.classList.toggle('ce133-larga',!!larga);}
+const CE134_MODAL_={lemb133:['Confirmar consultas','Lembrete pelo WhatsApp e resposta do paciente.','#15803D','zap'],enc133:['Encaminhamentos','Em que pé está cada paciente encaminhado.','#B45309','enc'],prog133:['Progresso dos alunos','Metas mínimas do semestre por área.','#0E7490','prog']};
+function ce133Modal_(tit,id,larga){const d=(CE134_MODAL_[id]||[String(tit).replace(/^\S+\s/,''),'','#9B1C2E','doc']).slice();if(id==='prog133'&&U&&U.papel==='aluno'){d[0]='Meu progresso';d[1]='Suas metas mínimas do semestre por área.';}ceModal('<div class="ce-bnr ce134-mbnr" style="--c:'+d[2]+'"><span class="ce-bnr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(CE_IC_[d[3]]||'')+'</svg></span><div><b>'+esc(d[0])+'</b>'+(d[1]?'<small>'+esc(d[1])+'</small>':'')+'</div><button type="button" class="ce134-x" data-cemodal-fechar aria-label="Fechar">✕</button></div><div id="'+id+'"><div class="empty"><span class="spin"></span> Carregando…</div></div>');const bx=document.querySelector('#cemodal .cemodal-box');if(bx)bx.classList.toggle('ce133-larga',!!larga);}
 function ce133Erro_(id,e){const b=document.getElementById(id);if(b)b.innerHTML='<div class="empty">'+esc(String((e&&e.message)||e).replace(/^Error:\s*/,''))+'</div>';}
 function ce133Dt_(ms){if(!ms)return '';const d=new Date(ms);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
 function ce133Dias_(ms){return ms?Math.max(0,Math.floor((Date.now()-ms)/864e5)):0;}
@@ -4471,6 +4472,22 @@ function ceSemRede133_(err){return (typeof navigator!=='undefined'&&navigator.on
 function ceOffline133_(ts){let b=document.getElementById('ceOff133');if(!b){b=document.createElement('div');b.id='ceOff133';b.setAttribute('role','status');document.body.appendChild(b);}const d=new Date(ts);b.innerHTML='📴 <b>Sem internet</b> — mostrando os dados das '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'. Só consulta: alterações não são salvas até a conexão voltar.';}
 function ceOnline133_(){const b=document.getElementById('ceOff133');if(b)b.remove();}
 window.addEventListener('online',()=>{const b=document.getElementById('ceOff133');if(b)b.innerHTML='✓ Internet de volta. Atualizando…';setTimeout(()=>{ceOnline133_();try{limparCachesLeitura();}catch(_){}},1500);});
+
+
+ 
+try{Object.assign(CE_BNR_,{academico:['Área acadêmica','Diário reflexivo, casos clínicos, missões e portfólio.','#7C3AED','edu'],comunicados:['Comunicados','Avisos da coordenação para a equipe.','#C2410C','doc'],passaporte:['Passaporte clínico','Suas competências e sua evolução na clínica.','#0E7490','edu'],avaliacao:['Satisfação dos pacientes','Pesquisa de satisfação e resultados.','#0891B2','ok'],gestaoav:['Gestão integrada','Indicadores e acompanhamento da gestão.','#475569','pnl'],precad:['Pré-cadastros','Pacientes que ainda aguardam prontuário.','#7C3AED','pac']});}catch(_){}
+try{Object.assign(CE_AT_SUB_,{'m:lemb':'Lembrete pelo WhatsApp','m:enc':'Situação de cada paciente','m:prog':'Metas do semestre'});}catch(_){}
+(function(){const st=document.createElement('style');st.textContent=
+'#v-academico.ce-com-bnr .acadCab124{display:none}'+
+'.ce134-mbnr{position:relative;margin:-4px -4px 14px;padding-right:52px}.ce134-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.2);color:#fff;font:700 16px/1 system-ui;cursor:pointer;display:grid;place-items:center}.ce134-x:hover{background:rgba(255,255,255,.3)}'+
+'.cemodal-box{border-radius:20px!important}'+
+'#maisacessosbox{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'+
+'#maisacessosbox .chip{--mc:#9B1C2E;display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;min-height:52px;padding:8px 12px!important;border-radius:14px!important;border:1px solid #EDE5E8!important;border-left:5px solid var(--mc)!important;background:#fff!important;color:#0F172A!important;font-weight:800!important;font-size:14px;line-height:1.2;white-space:normal;box-shadow:0 1px 2px rgba(16,24,40,.04)}'+
+'#maisacessosbox .chip::before{width:10px!important;height:10px!important;flex:none;margin:0!important}'+
+'#maisacessosbox .chip:active{transform:scale(.98)}'+
+['modulo:#9B1C2E','registros:#15803D','painel:#1D4ED8','estoque:#B45309','auxiliar:#0F766E','cme:#0E7490','emp:#0E7490','comunicados:#C2410C','passaporte:#0E7490','academico:#7C3AED','gestaoav:#475569','avaliacao:#0891B2','usuarios:#475569','calendario:#1D4ED8','busca:#7C3AED','agenda:#2563EB','presenca:#15803D','protocolos:#7C3AED','chegada:#DC2626','precad:#7C3AED'].map(x=>{const p=x.split(':');return '#maisacessosbox .chip[data-mgo="'+p[0]+'"]{--mc:'+p[1]+'}';}).join('')+
+'@media (min-width:700px){#maisacessosbox{grid-template-columns:repeat(3,minmax(0,1fr))}}';
+document.head.appendChild(st);})();
 
 if(location.hash==='#satisfacao'){cePesquisaPublica120_();}else if(token)iniciar();else {ver('login');const modo=location.hash==='#cadastro'?'cadastro':location.hash==='#primeiro-acesso'?'primeiro':'login';mostrarAuth(modo);authHistorico(modo,false);}
 }

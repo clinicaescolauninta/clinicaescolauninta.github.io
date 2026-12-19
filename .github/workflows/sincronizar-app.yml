@@ -1,0 +1,26 @@
+name: Sincronizar tela do app
+# Copia a tela publicada do App Clínica Escola (Apps Script) para app.html,
+# para a primeira abertura em cada aparelho vir direto do GitHub, mais rápido.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sincronizar-app
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar a tela publicada e atualizar app.html se mudou
+        run: |
+          curl -fsSL --retry 3 --max-time 60 "https://script.google.com/macros/s/AKfycbxShWDDGnB-_OFCcKf6vpl0NBAohJYOQGT2FXyMguvgbdc-D5amYQLRhjKcUd8Us_RN/exec?fmt=raw&_=$(date +%s)" -o app.tmp
+          grep -q '<html' app.tmp && grep -q 'ce-layout-v88' app.tmp && grep -q 'ce-ios-fix-v130' app.tmp
+          if [ -f app.html ] && cmp -s app.tmp app.html; then echo "Sem mudanças."; rm app.tmp; exit 0; fi
+          mv app.tmp app.html
+          git config user.name "sincronizador-app"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.html
+          git commit -m "Atualiza a tela do app"
+          git push

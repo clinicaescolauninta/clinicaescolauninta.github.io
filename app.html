@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="ce-release" content="141">
+<meta name="ce-release" content="142">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#9B1B2A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -902,8 +902,8 @@ const _ceGravando=new Map();
 function ceOcupado_(el,on){if(!el||!el.matches||!el.matches("button,input[type=submit]"))return;if(on)el.setAttribute("aria-busy","true");else el.removeAttribute("aria-busy");}
 function ceMudaNotificacao_(campos){let mudou=false;Object.keys(campos).forEach(k=>{const v=campos[k];if(Array.isArray(v)&&JSON.stringify(CFG[k]||[])!==JSON.stringify(v)){CFG[k]=v;mudou=true;}});return mudou;}
 let _geracaoLeitura=0;
-const limparCachesLeitura=()=>{_geracaoLeitura++;_inflight.clear();Object.keys(_tabTs).forEach(k=>delete _tabTs[k]);_readCache.clear();try{sessionStorage.removeItem('ce_ini_mob');sessionStorage.removeItem('ce_prod_op');}catch(_){}};
-const api=(fn,...a)=>{const t=token;if(!_READ_APIS.has(fn)){const k=t+'|'+fn+'|'+JSON.stringify(a);if(_ceGravando.has(k))return _ceGravando.get(k);const el=document.activeElement;ceOcupado_(el,true);limparCachesLeitura();const chaveRasc138=ceDraftKeyApi138_(fn,el);const p=run(fn,t,...a).then(r=>{if(t!==token)throw new Error('SESSAO_TROCADA');if(chaveRasc138)ceDraftClear138_(chaveRasc138);return r;}).finally(()=>{_ceGravando.delete(k);ceOcupado_(el,false);if(t===token)limparCachesLeitura();});_ceGravando.set(k,p);return p;}const geracao=_geracaoLeitura,key=t+'|'+fn+'|'+JSON.stringify(a),ttl=(fn==='apiPreCadastro'&&a[3]===true)||(U&&U.papel==='aluno'&&['apiRegistros','apiProtocolos','apiFilas','apiInicioMobile','apiMinhaAgenda','apiCalendario','apiPaciente','apiBuscar','apiBuscaUnificada','apiIndicePacientes'].includes(fn))?0:(_CACHE_TTL[fn]||0);if(ttl){const hit=_readCache.get(key);if(hit&&(Date.now()-hit.ts)<ttl)return Promise.resolve(hit.val);}if(_inflight.has(key))return _inflight.get(key);const p=ceFilaRede115_(fn,t,a).then(r=>{if(t!==token)throw new Error('SESSAO_TROCADA');if(ttl&&geracao===_geracaoLeitura)guardarLeitura(key,r,ttl);try{if(!['apiPopDia','apiPopDocente140'].includes(fn)){const M=window.__ceUlt133||(window.__ceUlt133=new Map());M.delete(key);M.set(key,{val:r,ts:Date.now()});if(M.size>40)M.delete(M.keys().next().value);}ceOnline133_();}catch(_){}return r;}).catch(err=>{const M=window.__ceUlt133,h=M&&M.get(key);if(h&&t===token&&!['apiPopDia','apiPopDocente140'].includes(fn)&&ceSemRede133_(err)&&!(U&&U.papel==='aluno'&&['apiPaciente','apiFilas','apiBuscar','apiBuscaUnificada','apiCalendario','apiMinhaAgenda','apiInicioMobile'].includes(fn))){ceOffline133_(h.ts);return h.val;}throw err;}).finally(()=>{if(_inflight.get(key)===p)_inflight.delete(key)});_inflight.set(key,p);return p;};
+const limparCachesLeitura=()=>{_geracaoLeitura++;_inflight.clear();if(window.__ceUlt133)window.__ceUlt133.clear();Object.keys(_tabTs).forEach(k=>delete _tabTs[k]);_readCache.clear();try{sessionStorage.removeItem('ce_ini_mob');sessionStorage.removeItem('ce_prod_op');}catch(_){}};
+const api=(fn,...a)=>{const t=token;if(!_READ_APIS.has(fn)){const k=t+'|'+fn+'|'+JSON.stringify(a);if(_ceGravando.has(k))return _ceGravando.get(k);const el=document.activeElement;ceOcupado_(el,true);limparCachesLeitura();const chaveRasc138=ceDraftKeyApi138_(fn,el);const p=run(fn,t,...a).then(r=>{if(t!==token)throw new Error('SESSAO_TROCADA');if(chaveRasc138)ceDraftClear138_(chaveRasc138);return r;}).finally(()=>{_ceGravando.delete(k);ceOcupado_(el,false);if(t===token)limparCachesLeitura();});_ceGravando.set(k,p);return p;}const geracao=_geracaoLeitura,key=t+'|'+fn+'|'+JSON.stringify(a),ttl=(fn==='apiPreCadastro'&&a[3]===true)||(U&&U.papel==='aluno'&&['apiRegistros','apiProtocolos','apiFilas','apiInicioMobile','apiMinhaAgenda','apiCalendario','apiPaciente','apiBuscar','apiBuscaUnificada','apiIndicePacientes'].includes(fn))?0:(_CACHE_TTL[fn]||0);if(ttl){const hit=_readCache.get(key);if(hit&&(Date.now()-hit.ts)<ttl)return Promise.resolve(hit.val);}if(_inflight.has(key))return _inflight.get(key);const p=ceFilaRede115_(fn,t,a).then(r=>{if(t!==token)throw new Error('SESSAO_TROCADA');if(ttl&&geracao===_geracaoLeitura)guardarLeitura(key,r,ttl);try{if(geracao===_geracaoLeitura&&ceOfflineOperacional142_(fn)){const M=window.__ceUlt133||(window.__ceUlt133=new Map());M.delete(key);M.set(key,{val:r,ts:Date.now()});if(M.size>40)M.delete(M.keys().next().value);}ceOnline133_();}catch(_){}return r;}).catch(err=>{const M=window.__ceUlt133,h=M&&M.get(key);if(h&&t===token&&geracao===_geracaoLeitura&&ceCacheOfflineValido142_(fn,h.ts,err,Date.now())){ceOffline133_(h.ts);return h.val;}throw err;}).finally(()=>{if(_inflight.get(key)===p)_inflight.delete(key)});_inflight.set(key,p);return p;};
 let ultimaAtividade=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>ultimaAtividade=Date.now(),{passive:true}));setInterval(()=>{if(token&&Date.now()-ultimaAtividade>60*60*1000)sair('Sessão encerrada por inatividade (60 min). Entre novamente.');},30000);
 const precisaRecarregar=(aba,seg=60)=>!_tabTs[aba]||(Date.now()-_tabTs[aba])>(seg*1000);
 
@@ -1526,7 +1526,22 @@ $('#pacbox').addEventListener('click',e=>{
     $('#vinfo').appendChild(document.createElement('br'));$('#vinfo').appendChild(rm)}});
 
  
-const hojeIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DATA_CLINICA142 = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', year:'numeric', month:'2-digit', day:'2-digit'});
+function ceDataClinica142_(valor) {
+  if (valor == null || valor === '') return '';
+  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
+  const data = valor instanceof Date ? valor : new Date(valor);
+  if (!Number.isFinite(data.getTime())) return '';
+  const partes = Object.fromEntries(DATA_CLINICA142.formatToParts(data).map(p => [p.type,p.value]));
+  return partes.year + '-' + partes.month + '-' + partes.day;
+}
+function ceSomarDia142_(dia, quantidade, pularDomingo) {
+  const data = new Date(dia + 'T12:00:00Z');
+  data.setUTCDate(data.getUTCDate() + quantidade);
+  if (pularDomingo && data.getUTCDay() === 0) data.setUTCDate(data.getUTCDate() + 1);
+  return data.toISOString().slice(0,10);
+}
+const hojeIso = () => ceDataClinica142_(new Date());
 const fmtIso=iso=>{const p=String(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso};
 let calTurnoAlvo="", calMes=hojeIso().slice(0,7), calDia=hojeIso(), calVerMes=false, calDados={sessoes:[],reservas:[],statusAgd:['Agendado','Confirmado','Em atendimento','Atendido','Faltou','Cancelado']}, calResAberta='', calReq=0;
 
@@ -3350,8 +3365,7 @@ function painelProfHtml(d){const L=d.painelProf||[],ex=d.extras||{},tu=d.turno;c
   return cab+'<div class="pp-card"><div class="row" style="justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><b class="pp-al">'+esc(x.aluno)+'</b><div class="pp-proc">'+esc(x.proc||'Procedimento não informado')+'</div><div class="note">'+esc(x.pac||'Paciente')+(x.pront?' · Pront. '+esc(x.pront):'')+(x.box?' · '+esc(x.box):'')+(x.modulo?' · '+esc(x.modulo):'')+'</div></div>'+(x.pront?'<button type="button" class="btn ghost" style="flex:none;min-height:38px" data-iniabrir="'+esc(x.pront)+'">Prontuário</button>':'')+'</div><div class="pp-row">'+(x.aguardaAut?'<span class="pp warn">Aguarda sua autorização</span>':'')+_pill(x.confirmado,'Confirmado pelo aluno','Não confirmado',true)+(x.confPac?'<span class="pp '+(/^Confirmou/.test(x.confPac)?'ok':/^Cancelou/.test(x.confPac)?'no':'warn')+'">'+(/^Confirmou/.test(x.confPac)?'✓ Paciente confirmou':/^Cancelou/.test(x.confPac)?'Paciente cancelou':'Paciente não respondeu')+'</span>':'<span class="pp warn">• Paciente sem contato</span>')+(x.faltas>=2?'<span class="pp no">⚠ '+x.faltas+' faltas</span>':'')+_pill(!!x.checkin,'Check-in'+(x.checkin&&x.checkin!=='ok'?' '+x.checkin:''),'Aluno sem check-in',false)+_pill(x.protocolo==='Enviado','Protocolo enviado','Protocolo pendente',true)+fim+(x.devolucao?'<span class="pp no">Prontuário físico não devolvido</span>':'')+'</div></div>';}).join('')+'</div>';}
  else lista='<div class="empty">Nenhum aluno reservou com você hoje. Quando reservarem, eles aparecem aqui.</div>';
  return hero+stats+'<div><h3 style="font-size:16px;margin:4px 0 8px">Meus alunos de hoje</h3>'+lista+'</div>'+coordHtml(d.painelCoord)+producaoHtml(d.producao);}
-function _isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function amanhaIso(){const d=new Date();d.setDate(d.getDate()+1);return _isoLocal(d);}
+function amanhaIso(){return ceSomarDia142_(hojeIso(),1,false);}
 function quandoTxt(x){return x.agora?'Hoje, neste turno':(x.data===hojeIso()?'Hoje':(x.data===amanhaIso()?'Amanhã':esc(String(x.data).split('-').reverse().join('/'))));}
 function msgConfirmacao(x){const pn=String(x.pac||'').trim().split(/\s+/)[0]||'';const nome=pn?pn.charAt(0).toUpperCase()+pn.slice(1).toLowerCase():'';const quando=x.data===hojeIso()?'hoje':x.data===amanhaIso()?'amanhã':'no dia '+String(x.data).split('-').reverse().join('/');const eu=(U&&U.nome?String(U.nome).split(' ')[0]:'');return 'Olá'+(nome?', '+nome:'')+'! Aqui é '+(eu||'o(a) aluno(a)')+', da Clínica Escola de Odontologia UNINTA Itapipoca. Seu atendimento está marcado para '+quando+', no turno da '+String(x.turno||'').toLowerCase()+(x.proc?' ('+x.proc+')':'')+'. Você confirma sua presença? Responda SIM para confirmar ou NÃO se não puder vir.';}
 function linkZap(zap,msg){let d=String(zap||'').replace(/\D/g,'');if(d.length<10)return '';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg);}
@@ -3392,7 +3406,7 @@ document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-cpac]');if(cp){const resp=cp.dataset.cpac;if(resp==='cancelou'&&!confirm('Registrar que o paciente cancelou? A reserva será cancelada e a vaga ficará livre.'))return;cp.disabled=true;api('apiConfirmacaoPaciente',cp.dataset.id,resp).then(r=>{aviso(resp==='confirmou'?'Confirmação do paciente registrada.':resp==='sem_resposta'?'Registrado: o paciente não respondeu. Tente de novo mais tarde.':'Cancelamento registrado. A vaga foi liberada.');try{_readCache.delete(token+'|apiInicioMobile|[]');}catch(_){}if(vista==='inicio')carregarInicioMobile();if(resp==='cancelou')mostrarEncaixe(r);}).catch(err=>{cp.disabled=false;falha(err);});return;}
   const er=e.target.closest('[data-encres]');if(er){er.disabled=true;er.textContent='Reservando…';const dt=er.dataset.encdata;api('apiReservar',er.dataset.encres,true).then(()=>{er.outerHTML='<button type="button" class="btn" style="flex:none;background:#15803D;border-color:#15803D" data-encagendar="'+esc(dt)+'">Reservado ✓ Agendar</button>';}).catch(err=>{er.disabled=false;er.textContent='Reservar';falha(err);});return;}
   const ea=e.target.closest('[data-encagendar]');if(ea){const dt=ea.dataset.encagendar;fecharModal();try{if(dt){calDia=dt;calMes=dt.slice(0,7);}}catch(_){}ver('calendario');return;}
-  const rm=e.target.closest('[data-relmes]');if(rm){const m=rm.dataset.mes||_isoLocal(new Date()).slice(0,7);ceModal('<div class="empty"><span class="spin"></span> Montando o relatório…</div>');api('apiRelatorioMensal',m).then(r=>ceModal(relatorioHtml(r))).catch(err=>{fecharModal();falha(err);});return;}
+  const rm=e.target.closest('[data-relmes]');if(rm){const m=rm.dataset.mes||hojeIso().slice(0,7);ceModal('<div class="empty"><span class="spin"></span> Montando o relatório…</div>');api('apiRelatorioMensal',m).then(r=>ceModal(relatorioHtml(r))).catch(err=>{fecharModal();falha(err);});return;}
 });
 
 function devolucoesHtml(ds){if(!ds||!ds.length||!U)return '';const rec=U.papel==='recepcao'||U.papel==='gestor',al=U.papel==='aluno';const tit=al?'Entregue o prontuário físico na recepção':rec?'Prontuários físicos aguardando devolução':'Alunos com prontuário físico a devolver';const sub=al?'A liberação do paciente só é concluída quando a recepção confirmar no app que recebeu o prontuário.':rec?'Confirme quando o aluno entregar o prontuário físico. Só então o paciente é liberado.':'A liberação só é concluída quando a recepção confirmar o recebimento do prontuário.';return '<div class="card" style="background:#FFF7ED;border-color:#FDBA74"><h3 style="color:#9A3412">📁 '+tit+' ('+ds.length+')</h3><p class="note">'+sub+'</p>'+ds.map(x=>'<div class="row" style="justify-content:space-between;border-top:1px solid #FED7AA;padding:10px 0;gap:10px"><div><b>'+esc(x.pac)+'</b> · Pront. '+esc(x.pront)+'<div class="meta">'+(al?'':esc(x.aluno)+' · ')+esc(x.modulo||x.clinica||'')+(x.em?' · desde '+esc(dth(x.em)):'')+'</div></div>'+(rec?'<button class="btn" type="button" data-devok="'+esc(x.pront)+'|'+esc(x.login)+'">Recebi o prontuário</button>':'')+'</div>').join('')+'</div>';}
@@ -3411,7 +3425,7 @@ addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;
 addEventListener('touchend',()=>{if(y0===null)return;const ok=dy>LIM&&ceScrollY_()<=0;y0=null;if(!ok){esconde();return;}const i=el();i.classList.add('girando');i.querySelector('.ptr-tx').textContent='Atualizando…';setTimeout(ceAtualizarApp,150);},{passive:true});})();
 
  
-const CE_VER='fc05736079f4';
+const CE_VER='c68de21a9d97';
 const CE_API='https://script.google.com/macros/s/AKfycbxShWDDGnB-_OFCcKf6vpl0NBAohJYOQGT2FXyMguvgbdc-D5amYQLRhjKcUd8Us_RN/exec';
 function ceBaixarVersaoNova(){return fetch(CE_API+'?fmt=raw&_='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Falha ao atualizar');return r.text();}).then(t=>{if(t.indexOf('<html')===-1||t.indexOf('ce-layout-v88')===-1)throw Error('Versão inesperada');try{if(t.indexOf('ce-ios-fix-v130')!==-1)localStorage.setItem('ce_html_v3',t);else localStorage.removeItem('ce_html_v3');}catch(_){}return t;});}
 function ceAtualizarApp(){ const fecha=()=>{const p=document.getElementById('ptr');if(p){p.classList.remove('girando','pronto');p.style.transform='translate(-50%,-90px)';}};try{limparCachesLeitura();}catch(_){}try{if(!token||!U){fecha();return;}if(vista==='inicio'||!vista){iniciar();}else{ver(vista);}}catch(_){}setTimeout(fecha,1200);setTimeout(ceChecarVersao,300);}
@@ -3679,7 +3693,7 @@ function desenharCme(){
   if(cmeAba==='emp'){ceCmeEmp_();return;}ceEmpDevolver_();const _k=$('#cmekpis');if(_k)_k.style.display='';
   const d=cmeDados;if(!d)return;
   const rec=d.kits.filter(k=>k.status==='Recebido'),est=d.kits.filter(k=>k.status==='Esterilizado'),dev=d.kits.filter(k=>k.status==='Devolvido');
-  const hoje=hojeIso(),ciclosHoje=d.ciclos.filter(c=>new Date(c.em).toISOString().slice(0,10)===hoje).length,bioPend=d.ciclos.filter(c=>c.biologico==='Pendente').length;
+  const hoje=hojeIso(),ciclosHoje=d.ciclos.filter(c=>ceDataClinica142_(c.em)===hoje).length,bioPend=d.ciclos.filter(c=>c.biologico==='Pendente').length;
   $('#cmekpis').innerHTML=[[rec.length,'Aguardando','#B45309'],[est.length,'Prontos p/ devolver','#15803D'],[ciclosHoje,'Ciclos hoje','#1D4ED8'],[bioPend,'Biológico pendente','#DC2626']].map(k=>'<div style="--k:'+k[2]+'"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
   $$('#cmetabs [data-ct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ct===cmeAba)));
   const falha=d.ciclos.filter(c=>c.biologico==='Positivo'||c.quimico==='Falhou'||c.bowie==='Falhou').slice(0,3);
@@ -3855,7 +3869,7 @@ function ceEmpDevolver_(){const s=$('#v-emp');if(!s)return;['empalerta','empkpis
 function ceCmeHoje_(){$$('#cmetabs [data-ct]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ct==='hoje')));ceEmpDevolver_();const k=$('#cmekpis');if(k)k.style.display='none';const al=$('#cmealerta');const d=cmeDados||{kits:[],ciclos:[]};const kits=d.kits||[],cic=d.ciclos||[];const rec=kits.filter(x=>x.status==='Recebido').length,est=kits.filter(x=>x.status==='Esterilizado').length,bio=cic.filter(c=>c.biologico==='Pendente').length;const falha=cic.filter(c=>c.biologico==='Positivo'||c.quimico==='Falhou'||c.bowie==='Falhou').length;if(al)al.innerHTML=falha?'<div class="card est-alerta est-emerg"><b>Falha de esterilização registrada</b><div>Veja em Ciclos.</div></div>':'';const c=$('#cmecorpo');if(!c)return;
   const card=(n,t,s,ct,cor)=>'<button type="button" class="ce-hoje" data-cmeir="'+ct+'" style="--c:'+cor+'"><b>'+n+'</b><span>'+t+'</span><small>'+s+' ›</small></button>';
   c.innerHTML='<div class="ce-hoje-grid">'+card(rec,'Aguardando esterilizar','Esterilizar','kits','#B45309')+card(est,'Prontos para devolver','Devolver','kits','#15803D')+card('…','Pedidos de professores','Entregar','emp','#1D4ED8')+card('…','Emprestados agora','Ver','emp','#7C3AED')+card(bio,'Biológicos pendentes','Registrar','ciclos','#DC2626')+'</div><div class="ce-hoje-acoes"><button type="button" class="btn" data-cmeir="kits">+ Receber material</button><button type="button" class="btn ghost" data-cmeir="ciclos">+ Registrar ciclo</button><button type="button" class="btn ghost" data-cmeir="emp">+ Emprestar</button></div><div id="cekitbox" style="margin-top:12px"></div>';ceKitCarregar_();
-  const t131=token,g131=_geracaoLeitura;api('apiEmprestimos').then(r=>{if(cmeAba!=='hoje'||t131!==token||g131!==_geracaoLeitura)return;empDados=r;const L=(r&&r.emprestimos)||[];const s=L.filter(x=>x.status==='Solicitado').length,e=L.filter(x=>x.status==='Entregue').length,a=L.filter(x=>x.atrasado).length;const bs=c.querySelectorAll('.ce-hoje b');if(bs[2])bs[2].textContent=s;if(bs[3])bs[3].textContent=e;if(a&&bs[3]){const sp=bs[3].parentElement.querySelector('small');if(sp)sp.textContent=a+' não devolvido'+(a>1?'s':'')+' ›';bs[3].parentElement.classList.add('alerta');}}).catch(()=>{});}
+  const t131=token,g131=_geracaoLeitura;api('apiEmprestimos').then(r=>{if(cmeAba!=='hoje'||t131!==token||g131!==_geracaoLeitura)return;empDados=r;const L=(r&&r.emprestimos)||[];const s=L.filter(x=>x.status==='Solicitado').length,e=L.filter(x=>x.status==='Entregue').length,a=L.filter(x=>x.atrasado).length;const bs=c.querySelectorAll('.ce-hoje b');if(bs[2])bs[2].textContent=s;if(bs[3])bs[3].textContent=e;if(a&&bs[3]){const sp=bs[3].parentElement.querySelector('small');if(sp)sp.textContent=a+' não devolvido'+(a>1?'s':'')+' ›';bs[3].parentElement.classList.add('alerta');}}).catch(()=>{if(cmeAba!=='hoje'||t131!==token||g131!==_geracaoLeitura)return;const bs=c.querySelectorAll('.ce-hoje b');[2,3].forEach(i=>{if(bs[i]){bs[i].textContent='—';bs[i].parentElement.querySelector('small').textContent='Indisponível · atualize a CME';}});});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cmeir]');if(!b)return;cmeAba=b.dataset.cmeir;desenharCme();try{ceScrollTopo_();}catch(_){}});
  
 function ceAcidenteBotao_(){try{const who=$('#who');if(!who||!U)return;let b=document.getElementById('btacidente');if(!b){b=document.createElement('button');b.type='button';b.id='btacidente';b.className='ce-acid-bt';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Acidente</span>';b.setAttribute('aria-label','Registrar acidente com perfurocortante');who.insertBefore(b,who.firstChild);}b.classList.toggle('hidden',U.papel==='recepcao');}catch(_){}}
@@ -3891,13 +3905,13 @@ function popAlertasDet_(s){s=s||{};const a=[];const ps=popNum_(s.pas2)!=null?pop
   const g=popNum_(s.glic);if(g!=null&&(g>250||g<70))a.push(['Glicemia '+g+' mg/dL','a3']);
   const fc=popNum_(s.fc);if(fc!=null&&(fc<50||fc>110))a.push(['FC '+fc+' bpm','a4']);
   const sp=popNum_(s.spo2);if(sp!=null&&sp<94)a.push(['SpO2 '+sp+'%','a5']);
-  if(s.varfarina){const inr=popNum_(s.inr);const hj=new Date().toLocaleDateString('sv-SE');const di=s.inrData?Math.round((new Date(hj+'T12:00:00')-new Date(s.inrData+'T12:00:00'))/864e5):null;if(inr==null||di==null||di>3||di<0)a.push(['Varfarina sem INR recente','a6']);else if(inr>3)a.push(['INR '+String(inr).replace('.',','),'a7']);}
+  if(s.varfarina){const inr=popNum_(s.inr);const hj=hojeIso();const di=s.inrData?Math.round((new Date(hj+'T12:00:00')-new Date(s.inrData+'T12:00:00'))/864e5):null;if(inr==null||di==null||di>3||di<0)a.push(['Varfarina sem INR recente','a6']);else if(inr>3)a.push(['INR '+String(inr).replace('.',','),'a7']);}
   return a;}
 function popAlertas_(s){return popAlertasDet_(s).map(x=>x[0]);}
 
 
 
-function popIsoMais_(d){const x=new Date();x.setDate(x.getDate()+d);if(x.getDay()===0)x.setDate(x.getDate()+1);return x.toLocaleDateString('sv-SE');}
+function popIsoMais_(d){return ceSomarDia142_(hojeIso(),d,true);}
 function popWa_(zap,t){let n=String(zap||'').replace(/\D/g,'');if(n.length>=10&&n.length<=11)n='55'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(t);}
 function popHora_(v){return v?new Date(v).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';}
 function popMsg_(t,erro){const b=$('#cepopmsg');if(!b){aviso(t,erro);return;}b.textContent=t;b.className='ce-pop-msg'+(erro?' erro':'');clearTimeout(popMsg_.t);popMsg_.t=setTimeout(()=>{if(b)b.textContent='';},4500);}
@@ -3935,9 +3949,10 @@ function cePopDesenhar_(){const c=$('#cepopc');if(!c||!popDados)return;const pro
       '<div class="row" style="gap:8px"><button class="btn" type="button" data-popsalvar="prescricao">Salvar</button><button class="btn ghost" type="button" data-popcopiar="poprx">Copiar</button><button class="btn ghost" type="button" data-popimp="1">Imprimir</button></div></div></details>';
     h+='<details class="ce-pop-sec"><summary>Dose máxima de anestésico <span class="ce-pop-tag">professor</span></summary><div>'+cePopDoseHtml_()+'</div></details>';}
   const o=p.orientacoes||{};
-  h+='<details class="ce-pop-sec"'+(!prof&&p.sinais&&!o.enviadoEm?' open':'')+'><summary>Orientações pós-operatórias'+(o.enviadoEm?' <span class="ce-pop-st ok">✓ Enviadas</span>':'')+'</summary><div><div class="ce-pop-g"><div><label for="porret">Retorno</label><select id="porret"><option value="sutura">Com sutura – 7 dias</option><option value="intercorrencia">Intercorrência – 48 a 72 h</option><option value="sem">Sem retorno marcado</option></select></div><div><label for="porretd">Data do retorno</label><input id="porretd" type="date"></div></div><textarea id="portxt" class="ce-pop-txt" style="min-height:200px" readonly aria-label="Orientações"></textarea>'+
-    (o.enviadoEm?'<p class="note" style="margin:0">Enviadas por '+esc(p.orientacoesPor)+' às '+popHora_(o.enviadoEm)+'.</p>':'')+(o.retornoId?'<div class="ce-pop-al v">📅 Retorno marcado no calendário: '+esc(String(o.retorno||'').split('-').reverse().join('/'))+' ('+esc(it.turno||'')+'), com o aluno e o professor. Não ocupa vaga do professor.</div>':o.retornoErro?'<div class="ce-pop-al a">Retorno não foi marcado no calendário: '+esc(o.retornoErro)+'</div>':'<p class="note" style="margin:0">Ao enviar, o retorno é marcado sozinho no calendário (não ocupa vaga do professor).</p>')+
-    '<div class="row" style="gap:8px">'+(!prof?(it.zap?'<button class="btn" type="button" data-popwa="1">Enviar ao paciente pelo WhatsApp</button>':'<button class="btn" type="button" data-popsalvar="orientacoes">Marcar como entregues</button>'):'')+'<button class="btn ghost" type="button" data-popcopiar="portxt">Copiar texto</button></div>'+(!prof&&!it.zap?'<p class="note" style="margin:0">Paciente sem WhatsApp cadastrado: copie o texto e entregue impresso.</p>':'')+'</div></details>';
+  const temZap=cePopFone142_(it.zap);
+  h+='<details class="ce-pop-sec"'+(!prof&&p.sinais&&!o.enviadoEm?' open':'')+'><summary>Orientações pós-operatórias'+(o.enviadoEm?' <span class="ce-pop-st ok">✓ Registradas</span>':'')+'</summary><div><div class="ce-pop-g"><div><label for="porret">Retorno</label><select id="porret"><option value="sutura">Com sutura – 7 dias</option><option value="intercorrencia">Intercorrência – 48 a 72 h</option><option value="sem">Sem retorno marcado</option></select></div><div><label for="porretd">Data do retorno</label><input id="porretd" type="date"></div></div><textarea id="portxt" class="ce-pop-txt" style="min-height:200px" readonly aria-label="Orientações"></textarea>'+
+    (o.enviadoEm?'<p class="note" style="margin:0">Registradas por '+esc(p.orientacoesPor)+' às '+popHora_(o.enviadoEm)+'.</p>':'')+(o.retornoErro?'<div class="ce-pop-al a">'+esc(o.retornoErro)+'</div>':o.retornoId&&o.retorno?'<div class="ce-pop-al v">📅 Retorno na agenda: '+esc(String(o.retorno).split('-').reverse().join('/'))+' ('+esc(o.retornoTurno||it.turno||'')+').</div>':'<p class="note" style="margin:0">Registre as orientações para confirmar a data de retorno na agenda.</p>')+
+    '<div class="row" style="gap:8px">'+(!prof?'<button class="btn" type="button" data-popsalvar="orientacoes">Registrar orientações</button>':'')+(!prof&&temZap?'<button class="btn ghost" type="button" data-popwa="1" disabled>Abrir WhatsApp</button>':'')+'<button class="btn ghost" type="button" data-popcopiar="portxt">Copiar texto</button></div>'+(!prof?'<p id="porstatus142" class="note" aria-live="polite" style="margin:0"></p>':'')+'</div></details>';
   h+=prof?cePopRefHtml_():cePopGuia140_();
   c.innerHTML=h;
   if(mesmo)$$('#cepopc details.ce-pop-sec').forEach((d,i)=>{if(abertos[i]!=null)d.open=abertos[i];});
@@ -3958,12 +3973,27 @@ function cePopImg_(){const sel=$('#pimtipo');if(!sel)return;const x=popDoc140_()
 function cePopRxGerar_(usarSalvo){if(!cePopEhDoc140_())return;const it=popItem_(),ta=$('#poprx');if(!it||!popRx||!ta)return;const lbl=$('#popatbl');if(lbl)lbl.classList.toggle('hidden',popRx.nivel!==3);const seq=++popRxSeq140,t=token,sess=popSeq140,rx=popRx,sv=it.pop&&it.pop.prescricao,salvo=usarSalvo&&sv&&sv.texto;const dados={id:it.id,nivel:rx.nivel,aj:Object.assign({},rx.aj),atb:rx.atb,endo:rx.endo};const box=$('#poprxav'),buttons=$$('#cepop [data-popsalvar="prescricao"],#cepop [data-popcopiar="poprx"],#cepop [data-popimp]');ta.value=salvo?sv.texto:'';ta.readOnly=true;rx.gerando=true;buttons.forEach(b=>b.disabled=true);box.textContent='Preparando sugestão…';const atual=()=>seq===popRxSeq140&&sess===popSeq140&&token===t&&cePopEhDoc140_()&&ta.isConnected&&popRx===rx;api('apiPopDocente140','receita',dados).then(r=>{if(!atual())return;box.innerHTML=r.avisos.length?'<div class="ce-pop-al a"><b>Ajustes aplicados</b><ul>'+r.avisos.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';ta.value=salvo?sv.texto:r.texto;ta.readOnly=false;rx.gerando=false;buttons.forEach(b=>b.disabled=false);}).catch(()=>{if(!atual())return;box.textContent='Não foi possível gerar a sugestão. Altere uma opção para tentar novamente.';ta.readOnly=false;rx.gerando=false;buttons.forEach(b=>b.disabled=!ta.value);});}
 function cePopDoseHtml_(){return popDoc140_().doseHtml||'';}
 function cePopDoseCalc_(){const r=$('#pdres');if(!r||!cePopEhDoc140_())return;clearTimeout(popDoseTimer140);const seq=++popDoseSeq140,t=token,sess=popSeq140,d={peso:$('#pdpeso').value,situacao:$('#pdsit').value,anestesico:$('#pdan').value};const atual=()=>seq===popDoseSeq140&&sess===popSeq140&&t===token&&cePopEhDoc140_()&&r.isConnected;r.textContent='Calculando…';popDoseTimer140=setTimeout(()=>{if(!atual())return;api('apiPopDocente140','dose',d).then(x=>{if(atual())r.innerHTML=x.html;}).catch(()=>{if(atual())r.textContent='Não foi possível calcular. Altere um campo para repetir.';});},250);}
+function cePopFone142_(valor) {
+  const digitos=String(valor||'').replace(/\D/g,'');
+  return digitos.length>=10&&digitos.length<=15;
+}
+function cePopProntoWhats142_(orientacoes, motivo, dia, hoje) {
+  if (!orientacoes || !orientacoes.enviadoEm || orientacoes.retornoErro || orientacoes.motivo!==motivo) return false;
+  if (motivo==='sem') return !orientacoes.retornoId;
+  return !!orientacoes.retornoId && !!dia && dia===orientacoes.retorno && dia>=hoje;
+}
 function cePopOrTxt_(){const it=popItem_(),ta=$('#portxt');if(!it||!ta)return;const nome=String(it.pac||'').trim().split(/\s+/)[0]||'';const r=$('#porret').value,d=$('#porretd').value;
-  const dd=d?new Date(d+'T12:00:00'):null;const dtxt=dd?dd.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}):'data a combinar';
+  const orientacoes=it.pop&&it.pop.orientacoes;
+  const pronto=cePopProntoWhats142_(orientacoes,r,d,hojeIso());
+  const dd=pronto&&d?new Date(d+'T12:00:00'):null;
+  const dtxt=dd?dd.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}):'';
+  const wa=$('#cepop [data-popwa]');if(wa)wa.disabled=!pronto;
+  const info=$('#porstatus142');
+  if(info)info.textContent=pronto?(wa?'Revise o texto antes de abrir o WhatsApp.':'Orientações registradas. Copie ou entregue o texto ao paciente.'):'Registre as orientações antes de informar a data do retorno.';
   const aluno=popDados.papel==='aluno'?popDados.nome:it.aluno;
   ta.value='Olá'+(nome?', '+nome:'')+'! Seguem as orientações após a sua cirurgia na Clínica Escola de Odontologia UNINTA Itapipoca:\n\n'+
   '1. Morda a gaze por 30 a 40 minutos, sem trocar.\n2. Nas primeiras 24 horas: não bochechar, não cuspir, não usar canudo e não fumar.\n3. Compressa de gelo por fora do rosto: 20 minutos sim, 20 minutos não, nas primeiras 48 horas.\n4. Durma com a cabeça mais alta (2 travesseiros) nas duas primeiras noites.\n5. Alimentação líquida e pastosa, fria ou gelada, por 48 horas; depois, volte aos poucos.\n6. Escove normalmente os outros dentes; na região operada, com cuidado a partir de amanhã.\n7. Evite esforço físico, sol, cigarro e bebidas alcoólicas por 5 dias.\n8. Tome os remédios nos horários da receita, mesmo sem dor.\n9. Procure a clínica ou o pronto-atendimento se: o sangramento não parar com compressão de gaze por 30 minutos, tiver febre acima de 38 °C, o inchaço aumentar depois do 3º dia ou tiver dificuldade para engolir ou respirar.\n\nDúvidas? WhatsApp da clínica: (88) 99209-2718.\n\n'+
-  (r==='sem'?'Retorno: se for necessário, a clínica entra em contato.':'Seu retorno: '+dtxt+' – '+(r==='sutura'?'remoção dos pontos e avaliação.':'reavaliação.'))+(aluno?'\n\n'+aluno+' – aluno(a) de Odontologia UNINTA':'');}
+  (!pronto?'Retorno: aguarde a confirmação da clínica.':r==='sem'?'Retorno: se for necessário, a clínica entra em contato.':'Seu retorno: '+dtxt+' – '+(r==='sutura'?'remoção dos pontos e avaliação.':'reavaliação.'))+(aluno?'\n\n'+aluno+' – aluno(a) de Odontologia UNINTA':'');}
 function cePopRefHtml_(){return popDoc140_().referencia||'';}
 function cePopSalvar_(parte,bt){const it=popItem_();if(!it)return;const sess=popSeq140,t=token;if(!['sinais','orientacoes','imagem','prescricao'].includes(parte)||(['imagem','prescricao'].includes(parte)&&!cePopEhDoc140_()))return;if(parte==='prescricao'&&(!popRx||popRx.gerando||!$('#poprx').value.trim())){popMsg_('Aguarde a sugestão de receita.',true);return;}let dados={};
   if(parte==='sinais'){dados=cePopSvLer_();if(!['pas','pad','fc','glic','spo2'].some(k=>dados[k])){popMsg_('Preencha ao menos um sinal vital.',true);return;}}
@@ -3971,9 +4001,9 @@ function cePopSalvar_(parte,bt){const it=popItem_();if(!it)return;const sess=pop
   else if(parte==='prescricao'){dados={nivel:popRx.nivel,ajustes:Object.keys(popRx.aj).filter(k=>popRx.aj[k]).concat(popRx.endo?['endo']:[],popRx.atb===false?['semAtb']:[]),texto:$('#poprx').value};}
   else if(parte==='orientacoes'){dados={retorno:$('#porretd').value,motivo:$('#porret').value};}
   const txt=bt?bt.textContent:'';if(bt){bt.disabled=true;bt.textContent='Salvando…';}
-  api('apiPopSalvar',{id:it.id,parte,dados}).then(r=>{if(sess!==popSeq140||t!==token||!U||r.papel!==U.papel||!$('#cepop'))return;popDados=r;if(parte==='prescricao'&&popRx)popRx.salvo=true;cePopDesenhar_();const n=popItem_();const al=n&&n.pop&&n.pop.sinais?popAlertas_(n.pop.sinais):[];
+  api('apiPopSalvar',{id:it.id,parte,dados}).then(r=>{if(sess!==popSeq140||t!==token||!U||r.papel!==U.papel||!$('#cepop'))return;popDados=r;if(popSel!==it.id)return;if(parte==='prescricao'&&popRx)popRx.salvo=true;cePopDesenhar_();const n=popItem_();const al=n&&n.pop&&n.pop.sinais?popAlertas_(n.pop.sinais):[];
     popMsg_(parte==='sinais'?(al.length?'Salvo. Atenção: comunique o professor.':'Sinais vitais salvos.'):parte==='orientacoes'?(n&&n.pop&&n.pop.orientacoes&&n.pop.orientacoes.retornoId?'Orientações registradas e retorno marcado.':'Orientações registradas.'):'Salvo.');})
-  .catch(er=>{if(sess!==popSeq140||t!==token)return;if(bt){bt.disabled=false;bt.textContent=txt;}popMsg_((er&&er.message)||'Não foi possível salvar.',true);});}
+  .catch(er=>{if(sess!==popSeq140||t!==token||popSel!==it.id)return;if(bt){bt.disabled=false;bt.textContent=txt;}popMsg_((er&&er.message)||'Não foi possível salvar.',true);});}
 function cePopCopiar_(id){const ta=$('#'+id);if(!ta)return;const ok=()=>popMsg_('Texto copiado.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(ok).catch(()=>{ta.select();document.execCommand('copy');ok();});else{ta.select();document.execCommand('copy');ok();}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-popabrir],[data-popfecha],[data-popver],[data-popvolta],[data-popsalvar],[data-popniv],[data-popcopiar],[data-popimp],[data-popwa]');
   if(!t){if(e.target&&e.target.id==='cepop')cePopFechar_();return;}const ds=t.dataset;
@@ -3984,7 +4014,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(ds.popniv){popRx.nivel=Number(ds.popniv);popRx.salvo=false;$$('[data-popniv]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));cePopRxGerar_(false);return;}
   if(ds.popcopiar){if(ds.popcopiar==='poprx'&&(!cePopEhDoc140_()||popRx?.gerando))return;cePopCopiar_(ds.popcopiar);return;}
   if(ds.popimp){if(!cePopEhDoc140_()||popRx?.gerando||!$('#poprx')?.value)return;const w=window.open('','_blank');if(!w){popMsg_('Permita janelas pop-up para imprimir.',true);return;}w.document.write('<!DOCTYPE html><title>Receita</title><pre style="font:15px/1.6 Georgia,serif;white-space:pre-wrap;padding:40px;max-width:700px">'+esc($('#poprx').value)+'</pre>');w.document.close();w.focus();setTimeout(()=>w.print(),300);return;}
-  if(ds.popwa){const it=popItem_();if(!it)return;window.open(popWa_(it.zap,$('#portxt').value),'_blank','noopener');cePopSalvar_('orientacoes',t);return;}
+  if(ds.popwa){
+    const it=popItem_();
+    if(!it||t.disabled||!cePopFone142_(it.zap)||!cePopProntoWhats142_(it.pop&&it.pop.orientacoes,$('#porret').value,$('#porretd').value,hojeIso()))return;
+    window.open(popWa_(it.zap,$('#portxt').value),'_blank','noopener,noreferrer');
+    return;
+  }
   if(ds.popsalvar){cePopSalvar_(ds.popsalvar,t);}});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#cepop'))return;
   if(t.dataset.popaj){popRx.aj[t.dataset.popaj]=t.checked;popRx.salvo=false;cePopRxGerar_(false);}
@@ -4488,6 +4523,14 @@ function ceErrosCarregar133_(forcar){if(!U||U.papel!=='gestor')return;const sa=d
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-err133limpar]');if(!t)return;if(!confirm('Apagar a lista de erros de tela?'))return;t.disabled=true;api('apiLimparErros133').then(()=>ceErrosCarregar133_(true)).catch(falha);});
 
  
+function ceOfflineOperacional142_(funcao) {
+  return ['apiEstoque','apiCme','apiEmprestimos'].includes(funcao);
+}
+function ceCacheOfflineValido142_(funcao, salvoEm, erro, agora) {
+  const mensagem=String((erro&&erro.message)||erro||'');
+  if (/SESSAO_|permissão|acesso|seu perfil/i.test(mensagem)) return false;
+  return ceOfflineOperacional142_(funcao) && Number.isFinite(salvoEm) && salvoEm<=agora && agora-salvoEm<=600000 && ceSemRede133_(erro);
+}
 function ceSemRede133_(err){return (typeof navigator!=='undefined'&&navigator.onLine===false)||/Failed to fetch|NetworkError|Load failed|Network request failed|Falha de conexão|tempo esgotado|timeout/i.test(String((err&&err.message)||err||''));}
 function ceOffline133_(ts){let b=document.getElementById('ceOff133');if(!b){b=document.createElement('div');b.id='ceOff133';b.setAttribute('role','status');document.body.appendChild(b);}const d=new Date(ts);b.innerHTML='📴 <b>Sem internet</b> — mostrando os dados das '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'. Só consulta: alterações não são salvas até a conexão voltar.';}
 function ceOnline133_(){const b=document.getElementById('ceOff133');if(b)b.remove();}
